@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>แบบฟอร์มปิดระบบ — การลาออกจากองค์กร</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans Thai', sans-serif;
+    background: #f5f4ef;
+    color: #1a1a18;
+    min-height: 100vh;
+    padding: 2rem 1rem;
+  }
+  .container { max-width: 860px; margin: 0 auto; }
+
+  h1 {
+    font-size: 20px; font-weight: 600;
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 1.5rem; color: #1a1a18;
+  }
+  h1 svg { flex-shrink: 0; }
+
+  .header-card, .section-card, .footer-bar {
+    background: #fff;
+    border: 1px solid #e2e0d8;
+    border-radius: 12px;
+    margin-bottom: 1rem;
+  }
+  .header-card { padding: 1.25rem 1.5rem; }
+
+  .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .field-group { display: flex; flex-direction: column; gap: 4px; }
+  .field-group label {
+    font-size: 11px; color: #888780;
+    font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  .field-group input, .field-group select {
+    font-size: 14px; padding: 8px 10px;
+    border: 1px solid #d3d1c7;
+    border-radius: 8px;
+    background: #f5f4ef;
+    color: #1a1a18; width: 100%;
+    font-family: inherit;
+  }
+  .field-group input:focus, .field-group select:focus {
+    outline: none; border-color: #888780;
+  }
+
+  .section-card { overflow: visible; }
+  .section-header {
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 14px;
+    border-bottom: 1px solid #e2e0d8;
+    background: #f5f4ef;
+    border-radius: 12px 12px 0 0;
+  }
+  .s-icon { font-size: 16px; color: #888780; }
+  .sec-title-input {
+    flex: 1; background: transparent; border: none;
+    font-size: 14px; font-weight: 600; color: #1a1a18;
+    padding: 2px 6px; border-radius: 4px;
+    font-family: inherit;
+  }
+  .sec-title-input:focus { outline: none; background: #fff; }
+
+  .badge {
+    font-size: 11px; padding: 2px 10px;
+    border-radius: 20px; font-weight: 600; white-space: nowrap;
+  }
+  .badge-done { background: #EAF3DE; color: #3B6D11; }
+  .badge-partial { background: #FAEEDA; color: #854F0B; }
+  .badge-none { background: #f5f4ef; color: #888780; border: 1px solid #d3d1c7; }
+
+  .icon-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 26px; height: 26px; border-radius: 6px;
+    border: 1px solid #e2e0d8;
+    background: #fff; color: #888780;
+    cursor: pointer; font-size: 13px; line-height: 1;
+    transition: background 0.12s, color 0.12s;
+  }
+  .icon-btn:hover { background: #f5f4ef; color: #1a1a18; }
+  .icon-btn.danger:hover { background: #FCEBEB; color: #A32D2D; border-color: #F09595; }
+
+  table { width: 100%; border-collapse: collapse; }
+  th {
+    font-size: 11px; font-weight: 600; color: #888780;
+    text-align: left; padding: 7px 14px;
+    border-bottom: 1px solid #e2e0d8;
+    background: #f5f4ef;
+    text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  td {
+    padding: 8px 14px;
+    border-bottom: 1px solid #e2e0d8;
+    font-size: 13px; color: #1a1a18;
+    vertical-align: middle;
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr.done td { color: #888780; }
+  tbody tr.done .item-name-input { text-decoration: line-through; color: #888780; }
+
+  .item-name-input {
+    background: transparent; border: none;
+    font-size: 13px; color: #1a1a18;
+    width: 100%; padding: 2px 4px; border-radius: 4px;
+    font-family: inherit;
+  }
+  .item-name-input:focus { outline: none; background: #f5f4ef; }
+  .item-sub-input {
+    background: transparent; border: none;
+    font-size: 11px; color: #888780;
+    width: 100%; padding: 1px 4px; border-radius: 4px; margin-top: 2px;
+    font-family: inherit;
+  }
+  .item-sub-input:focus { outline: none; background: #f5f4ef; }
+  .responsible-input, .note-input {
+    background: transparent; border: none;
+    border-bottom: 1px solid #e2e0d8;
+    font-size: 12px; color: #888780;
+    width: 100%; padding: 2px 4px;
+    font-family: inherit;
+  }
+  .responsible-input:focus, .note-input:focus {
+    outline: none; border-bottom-color: #888780; color: #1a1a18;
+  }
+
+  .check-wrap {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 22px; height: 22px; border-radius: 6px;
+    border: 1.5px solid #d3d1c7;
+    cursor: pointer; background: #fff; font-size: 13px;
+    transition: background 0.15s, border-color 0.15s;
+    user-select: none;
+  }
+  .check-wrap.checked { background: #EAF3DE; border-color: #639922; color: #3B6D11; }
+
+  tfoot td { border-bottom: none; padding: 6px 14px; }
+  .btn-add-item {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 12px; color: #888780;
+    background: none; border: none; cursor: pointer; padding: 4px 6px;
+    border-radius: 4px; font-family: inherit;
+  }
+  .btn-add-item:hover { color: #1a1a18; background: #f5f4ef; }
+
+  .btn-add-section {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 13px; color: #888780;
+    background: #fff;
+    border: 1px dashed #d3d1c7;
+    border-radius: 8px;
+    padding: 10px 16px; cursor: pointer; width: 100%; margin-bottom: 1rem;
+    font-family: inherit;
+    transition: background 0.12s, color 0.12s;
+  }
+  .btn-add-section:hover { background: #f5f4ef; color: #1a1a18; }
+
+  .footer-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1rem 1.25rem; gap: 1rem;
+  }
+  .progress-wrap { display: flex; align-items: center; gap: 12px; flex: 1; }
+  .progress-bar-bg { flex: 1; height: 6px; background: #f5f4ef; border-radius: 99px; overflow: hidden; }
+  .progress-bar-fill { height: 100%; background: #639922; border-radius: 99px; transition: width 0.3s; }
+  .progress-text { font-size: 13px; color: #888780; white-space: nowrap; }
+
+  .btn-export {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 9px 18px; background: #3B6D11; color: #EAF3DE;
+    border: none; border-radius: 8px;
+    font-size: 13px; font-weight: 600; cursor: pointer;
+    font-family: inherit; white-space: nowrap;
+  }
+  .btn-export:hover { background: #27500A; }
+
+  .edit-hint {
+    font-size: 11px; color: #888780;
+    margin-bottom: 0.75rem;
+    display: flex; align-items: center; gap: 4px;
+  }
+
+  @media (max-width: 600px) {
+    .info-grid { grid-template-columns: 1fr; }
+    th:nth-child(3), td:nth-child(3) { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <h1>
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="2"/><path d="m9 12 2 2 4-4"/></svg>
+    แบบฟอร์มปิดระบบ — การลาออกจากองค์กร
+  </h1>
+
+  <div class="header-card">
+    <div class="info-grid">
+      <div class="field-group"><label>ชื่อ-นามสกุล พนักงาน</label><input type="text" id="emp-name" placeholder="กรอกชื่อพนักงาน" /></div>
+      <div class="field-group"><label>รหัสพนักงาน</label><input type="text" id="emp-id" placeholder="เช่น EMP-0001" /></div>
+      <div class="field-group"><label>แผนก / ฝ่าย</label><input type="text" id="emp-dept" placeholder="เช่น ฝ่าย IT" /></div>
+      <div class="field-group"><label>วันที่ลาออก</label><input type="date" id="emp-date" /></div>
+      <div class="field-group"><label>ตำแหน่ง</label><input type="text" id="emp-position" placeholder="เช่น Software Engineer" /></div>
+      <div class="field-group"><label>สถานะ</label>
+        <select id="emp-status">
+          <option>ดำเนินการอยู่</option>
+          <option>เสร็จสมบูรณ์</option>
+          <option>รอดำเนินการ</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <p class="edit-hint">✏️ คลิกที่ชื่อรายการหรือหัวข้อเพื่อแก้ไขได้เลย</p>
+
+  <div id="sections-container"></div>
+
+  <button class="btn-add-section" onclick="addSection()">＋ เพิ่มหมวดหมู่ใหม่</button>
+
+  <div class="footer-bar">
+    <div class="progress-wrap">
+      <span class="progress-text" id="prog-label">0 / 0 รายการ</span>
+      <div class="progress-bar-bg"><div class="progress-bar-fill" id="prog-fill" style="width:0%"></div></div>
+    </div>
+    <button class="btn-export" onclick="exportExcel()">⬇ Export Excel</button>
+  </div>
+
+</div>
+
+<script>
+let sections = [
+  { id: 's1', title: 'บัญชีผู้ใช้และอีเมล', items: [
+    { id: 'i1', name: 'ปิดบัญชีอีเมลบริษัท', sub: 'เช่น Google Workspace / Microsoft 365', checked: false, responsible: '', note: '' },
+    { id: 'i2', name: 'ปิดสิทธิ์ Active Directory / LDAP', sub: 'ลบออกจากกลุ่มทั้งหมด', checked: false, responsible: '', note: '' },
+    { id: 'i3', name: 'ยกเลิกสิทธิ์ VPN', sub: 'ระบุ Profile / Account ที่ใช้', checked: false, responsible: '', note: '' },
+    { id: 'i4', name: 'ปิด SSO / Single Sign-On', sub: 'Okta / Azure AD', checked: false, responsible: '', note: '' },
+  ]},
+  { id: 's2', title: 'ระบบ HR และเงินเดือน', items: [
+    { id: 'i5', name: 'ปิดสิทธิ์ระบบ HRMS', sub: 'เช่น SAP HR / Workday / BambooHR', checked: false, responsible: '', note: '' },
+    { id: 'i6', name: 'อัปเดตระบบเงินเดือน', sub: 'ยกเลิกรอบการจ่ายถัดไป', checked: false, responsible: '', note: '' },
+    { id: 'i7', name: 'ปิดระบบลา-เวลา', sub: 'คำนวณวันลาคงเหลือ', checked: false, responsible: '', note: '' },
+  ]},
+  { id: 's3', title: 'เครื่องมือและซอฟต์แวร์', items: [
+    { id: 'i8', name: 'ปิด Slack / Teams', sub: 'ลบออกจาก workspace ทั้งหมด', checked: false, responsible: '', note: '' },
+    { id: 'i9', name: 'ปิด Jira / Project Management', sub: 'reassign งานที่ค้างอยู่', checked: false, responsible: '', note: '' },
+    { id: 'i10', name: 'ปิด GitHub / GitLab', sub: 'revoke access token และ SSH key', checked: false, responsible: '', note: '' },
+    { id: 'i11', name: 'ปิด CRM (เช่น Salesforce)', sub: 'โอนถ่าย leads และลูกค้า', checked: false, responsible: '', note: '' },
+    { id: 'i12', name: 'โอนไฟล์ Google Drive / OneDrive', sub: 'ย้ายความเป็นเจ้าของไฟล์', checked: false, responsible: '', note: '' },
+  ]},
+  { id: 's4', title: 'การเงินและสิทธิ์พิเศษ', items: [
+    { id: 'i13', name: 'ยกเลิกบัตรเครดิตบริษัท', sub: 'แจ้งธนาคารและฝ่ายบัญชี', checked: false, responsible: '', note: '' },
+    { id: 'i14', name: 'ปิดระบบ Expense / เบิกจ่าย', sub: 'ตรวจสอบค่าใช้จ่ายค้างชำระ', checked: false, responsible: '', note: '' },
+    { id: 'i15', name: 'ปิดสิทธิ์ ERP', sub: 'เช่น SAP / Oracle / NetSuite', checked: false, responsible: '', note: '' },
+  ]},
+  { id: 's5', title: 'ความปลอดภัยทางกายภาพ', items: [
+    { id: 'i16', name: 'รับคืนบัตรพนักงาน / Access Card', sub: '', checked: false, responsible: '', note: '' },
+    { id: 'i17', name: 'รับคืนกุญแจและ Key Card', sub: 'ทุกพื้นที่ที่เข้าถึงได้', checked: false, responsible: '', note: '' },
+    { id: 'i18', name: 'รับคืนอุปกรณ์บริษัท', sub: 'Laptop, โทรศัพท์, tablet', checked: false, responsible: '', note: '' },
+    { id: 'i19', name: 'ยกเลิกสติ๊กเกอร์จอดรถ / ระบบ Parking', sub: '', checked: false, responsible: '', note: '' },
+  ]},
+  { id: 's6', title: 'อื่น ๆ', items: [
+    { id: 'i20', name: 'ส่งเอกสาร NDA / สัญญาต่าง ๆ', sub: 'ลงนามเอกสารลาออกครบถ้วน', checked: false, responsible: '', note: '' },
+    { id: 'i21', name: 'สัมภาษณ์ Exit Interview', sub: '', checked: false, responsible: '', note: '' },
+    { id: 'i22', name: 'ลบสิทธิ์ Social Media บริษัท', sub: 'LinkedIn company page, Facebook Page', checked: false, responsible: '', note: '' },
+  ]},
+];
+
+let idCounter = 100;
+function uid() { return 'x' + (++idCounter); }
+function esc(s) { return (s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
+
+function render() {
+  const container = document.getElementById('sections-container');
+  container.innerHTML = '';
+  sections.forEach(sec => {
+    const done = sec.items.filter(i => i.checked).length;
+    const total = sec.items.length;
+    let badgeClass = 'badge-none', badgeText = `0/${total}`;
+    if (total > 0 && done === total) { badgeClass = 'badge-done'; badgeText = `${done}/${total} ✓`; }
+    else if (done > 0) { badgeClass = 'badge-partial'; badgeText = `${done}/${total}`; }
+
+    const rows = sec.items.map(item => `
+      <tr class="${item.checked ? 'done' : ''}">
+        <td style="min-width:180px">
+          <input class="item-name-input" type="text" value="${esc(item.name)}" placeholder="ชื่อรายการ"
+            onchange="updateItem('${sec.id}','${item.id}','name',this.value)" />
+          <input class="item-sub-input" type="text" value="${esc(item.sub)}" placeholder="รายละเอียด (ไม่บังคับ)"
+            onchange="updateItem('${sec.id}','${item.id}','sub',this.value)" />
+        </td>
+        <td style="width:140px">
+          <input class="responsible-input" type="text" placeholder="ผู้รับผิดชอบ" value="${esc(item.responsible)}"
+            onchange="updateItem('${sec.id}','${item.id}','responsible',this.value)" />
+        </td>
+        <td style="width:160px">
+          <input class="note-input" type="text" placeholder="หมายเหตุ" value="${esc(item.note)}"
+            onchange="updateItem('${sec.id}','${item.id}','note',this.value)" />
+        </td>
+        <td style="width:46px;text-align:center">
+          <span class="check-wrap ${item.checked ? 'checked' : ''}" onclick="toggleCheck('${sec.id}','${item.id}')">
+            ${item.checked ? '✓' : ''}
+          </span>
+        </td>
+        <td style="width:36px;text-align:center">
+          <button class="icon-btn danger" title="ลบรายการ" onclick="deleteItem('${sec.id}','${item.id}')">✕</button>
+        </td>
+      </tr>`).join('');
+
+    const card = document.createElement('div');
+    card.className = 'section-card';
+    card.innerHTML = `
+      <div class="section-header">
+        <input class="sec-title-input" type="text" value="${esc(sec.title)}" placeholder="ชื่อหมวดหมู่"
+          onchange="updateSection('${sec.id}','title',this.value)" />
+        <span class="badge ${badgeClass}">${badgeText}</span>
+        <button class="icon-btn danger" title="ลบหมวดหมู่" onclick="deleteSection('${sec.id}')">🗑</button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>รายการระบบ <span style="font-weight:400;opacity:0.7">(คลิกเพื่อแก้ไข)</span></th>
+            <th>ผู้รับผิดชอบ</th>
+            <th>หมายเหตุ</th>
+            <th style="text-align:center">เสร็จ</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>${rows}</tbody>
+        <tfoot>
+          <tr><td colspan="5">
+            <button class="btn-add-item" onclick="addItem('${sec.id}')">＋ เพิ่มรายการ</button>
+          </td></tr>
+        </tfoot>
+      </table>`;
+    container.appendChild(card);
+  });
+  updateProgress();
+}
+
+function updateItem(secId, itemId, field, value) {
+  const sec = sections.find(s => s.id === secId);
+  const item = sec && sec.items.find(i => i.id === itemId);
+  if (item) item[field] = value;
+  if (field === 'name' || field === 'sub') updateProgress();
+}
+function updateSection(secId, field, value) {
+  const sec = sections.find(s => s.id === secId);
+  if (sec) sec[field] = value;
+}
+function toggleCheck(secId, itemId) {
+  const sec = sections.find(s => s.id === secId);
+  const item = sec && sec.items.find(i => i.id === itemId);
+  if (item) item.checked = !item.checked;
+  render();
+}
+function deleteItem(secId, itemId) {
+  const sec = sections.find(s => s.id === secId);
+  if (sec) sec.items = sec.items.filter(i => i.id !== itemId);
+  render();
+}
+function deleteSection(secId) {
+  if (sections.length <= 1) { alert('ต้องมีอย่างน้อย 1 หมวดหมู่'); return; }
+  if (!confirm('ลบหมวดหมู่นี้?')) return;
+  sections = sections.filter(s => s.id !== secId);
+  render();
+}
+function addItem(secId) {
+  const sec = sections.find(s => s.id === secId);
+  if (sec) sec.items.push({ id: uid(), name: 'รายการใหม่', sub: '', checked: false, responsible: '', note: '' });
+  render();
+  setTimeout(() => {
+    const inputs = document.querySelectorAll('.item-name-input');
+    if (inputs.length) { inputs[inputs.length-1].focus(); inputs[inputs.length-1].select(); }
+  }, 50);
+}
+function addSection() {
+  sections.push({ id: uid(), title: 'หมวดหมู่ใหม่', items: [{ id: uid(), name: 'รายการใหม่', sub: '', checked: false, responsible: '', note: '' }] });
+  render();
+  setTimeout(() => {
+    const inputs = document.querySelectorAll('.sec-title-input');
+    if (inputs.length) { inputs[inputs.length-1].focus(); inputs[inputs.length-1].select(); }
+  }, 50);
+}
+function updateProgress() {
+  let total = 0, done = 0;
+  sections.forEach(sec => sec.items.forEach(item => { total++; if (item.checked) done++; }));
+  document.getElementById('prog-label').textContent = `${done} / ${total} รายการ`;
+  document.getElementById('prog-fill').style.width = total ? Math.round(done/total*100)+'%' : '0%';
+}
+function exportExcel() {
+  const empName   = document.getElementById('emp-name').value || '-';
+  const empId     = document.getElementById('emp-id').value || '-';
+  const empDept   = document.getElementById('emp-dept').value || '-';
+  const empDate   = document.getElementById('emp-date').value || '-';
+  const empStatus   = document.getElementById('emp-status').value || '-';
+  const empPosition = document.getElementById('emp-position').value || '-';
+
+  const wb = XLSX.utils.book_new();
+  const ws = {};
+  const merges = [];
+  let R = 0;
+
+  function setCell(r, c, v, style) {
+    const addr = XLSX.utils.encode_cell({r, c});
+    ws[addr] = { v, t: typeof v === 'number' ? 'n' : 's' };
+  }
+
+  // Title row
+  setCell(R, 0, 'แบบฟอร์มปิดระบบ — การลาออกจากองค์กร');
+  merges.push({s:{r:R,c:0}, e:{r:R,c:4}});
+  R++;
+
+  // Info rows
+  R++;
+  setCell(R, 0, 'ชื่อพนักงาน'); setCell(R, 1, empName);
+  setCell(R, 3, 'รหัสพนักงาน'); setCell(R, 4, empId); R++;
+  setCell(R, 0, 'แผนก');        setCell(R, 1, empDept);
+  setCell(R, 3, 'วันที่ลาออก'); setCell(R, 4, empDate); R++;
+  setCell(R, 0, 'ตำแหน่ง');     setCell(R, 1, empPosition);
+  setCell(R, 3, 'สถานะ');       setCell(R, 4, empStatus); R++;
+  R++;
+
+  // Column headers
+  ['ลำดับ', 'รายการระบบ', 'รายละเอียด', 'ผู้รับผิดชอบ', 'หมายเหตุ', 'สถานะ'].forEach((h, c) => setCell(R, c, h));
+  R++;
+
+  // Data — each section gets a merged header row, then item rows
+  let total = 0, done = 0;
+  sections.forEach(sec => {
+    const secStartR = R;
+    // Section header spans all 6 columns
+    setCell(R, 0, sec.title);
+    merges.push({s:{r:R,c:0}, e:{r:R,c:5}});
+    R++;
+
+    sec.items.forEach((item, idx) => {
+      total++;
+      if (item.checked) done++;
+      setCell(R, 0, idx + 1);
+      setCell(R, 1, item.name);
+      setCell(R, 2, item.sub || '');
+      setCell(R, 3, item.responsible || '');
+      setCell(R, 4, item.note || '');
+      setCell(R, 5, item.checked ? 'เสร็จแล้ว ✓' : 'ยังไม่เสร็จ');
+      R++;
+    });
+    R++; // blank row between sections
+  });
+
+  // Summary
+  setCell(R, 0, 'ความคืบหน้ารวม');
+  setCell(R, 1, `${done} / ${total} รายการ (${total ? Math.round(done/total*100) : 0}%)`);
+  merges.push({s:{r:R,c:0}, e:{r:R,c:0}});
+
+  ws['!ref'] = XLSX.utils.encode_range({s:{r:0,c:0}, e:{r:R,c:5}});
+  ws['!merges'] = merges;
+  ws['!cols'] = [{wch:6},{wch:32},{wch:28},{wch:18},{wch:22},{wch:14}];
+
+  XLSX.utils.book_append_sheet(wb, ws, 'Offboarding Checklist');
+  XLSX.writeFile(wb, `offboarding_${(empName).replace(/\s/g,'_')}.xlsx`);
+}
+
+document.getElementById('emp-date').value = new Date().toISOString().split('T')[0];
+render();
+</script>
+</body>
+</html>
